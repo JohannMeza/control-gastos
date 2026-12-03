@@ -26,6 +26,10 @@ public class PresupuestoView extends javax.swing.JFrame {
     public int idPresupuestoSeleccionado = 0;
 
     public PresupuestoView() {
+        this(true);
+    }
+
+    public PresupuestoView(boolean autoInitController) {
         initComponents();
         initCustomStyles();
         setSize(1260, 780);
@@ -33,7 +37,9 @@ public class PresupuestoView extends javax.swing.JFrame {
         setTitle("Finandes - Control de Presupuesto");
         setLocationRelativeTo(null);
 
-        controller = new PresupuestoController(this);
+        if (autoInitController) {
+            controller = new PresupuestoController(this);
+        }
 
         setupEventListeners();
     }

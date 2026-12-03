@@ -31,8 +31,8 @@ public final class UsuarioController {
     }
 
     private void setupListeners() {
-        // Restricción RBAC para rol LECTOR
-        util.RbacUtil.aplicarRestriccionBotones(view.btnEnviarInvitacion);
+        // Restricción RBAC: solo Administrador o propietario de cuenta
+        util.RbacUtil.aplicarRestriccionSoloAdmin(view.btnEnviarInvitacion);
 
         // Handle search placeholder
         view.txtBuscar.setForeground(new java.awt.Color(156, 163, 175));
@@ -332,7 +332,7 @@ public final class UsuarioController {
     }
 
     public void enviarInvitacion() {
-        if (!util.RbacUtil.verificarPermisoEscritura(view, "invitar nuevos usuarios o modificar permisos")) {
+        if (!util.RbacUtil.verificarPermisoAdmin(view, "invitar nuevos usuarios o modificar permisos")) {
             return;
         }
         try {
@@ -392,7 +392,7 @@ public final class UsuarioController {
     }
 
     public void cambiarRol(int idCompartido) {
-        if (!util.RbacUtil.verificarPermisoEscritura(view, "cambiar roles de usuarios")) {
+        if (!util.RbacUtil.verificarPermisoAdmin(view, "cambiar roles de usuarios")) {
             return;
         }
         try {
@@ -425,7 +425,7 @@ public final class UsuarioController {
     }
 
     public void confirmAndRevoke(int idCompartido) {
-        if (!util.RbacUtil.verificarPermisoEscritura(view, "revocar acceso de usuarios")) {
+        if (!util.RbacUtil.verificarPermisoAdmin(view, "revocar acceso de usuarios")) {
             return;
         }
         try {

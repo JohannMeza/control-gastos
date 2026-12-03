@@ -44,16 +44,44 @@ public final class RbacUtil {
     }
 
     /**
+     * Valida si el usuario actual posee privilegios administrativos (ADMIN o propietario de cuenta).
+     */
+    public static boolean puedeAdministrar() {
+        Usuario u = Session.getInstance().getUsuarioActivo();
+        if (u == null) return false;
+        return u.puedeAdministrar();
+    }
+
+    /**
      * Valida el permiso de escritura antes de ejecutar una acción transaccional.
      * Si el usuario tiene rol LECTOR, muestra una alerta informativa y retorna false.
      */
     public static boolean verificarPermisoEscritura(Component parent, String accion) {
         if (!puedeEditar()) {
+            AppLogger.warn("RBAC bloqueo escritura | rol=" + getRolActivo() + " | accion=" + accion);
             JOptionPane.showMessageDialog(
                 parent,
                 "Acción restringida: Su cuenta tiene rol LECTOR (Solo lectura).\n" +
                 "No cuenta con permisos para " + accion + ".\n\n" +
                 "Para solicitar permisos de edición, contacte al Administrador.",
+                "Control de Acceso (RBAC)",
+                JOptionPane.WARNING_MESSAGE
+            );
+            return false;
+        }
+        return true;
+    }
+
+    /**
+     * Valida privilegios administrativos antes de modificar presupuestos, metas, deudas o colaboradores.
+     */
+    public static boolean verificarPermisoAdmin(Component parent, String accion) {
+        if (!puedeAdministrar()) {
+            AppLogger.warn("RBAC bloqueo administrativo | rol=" + getRolActivo() + " | accion=" + accion);
+            JOptionPane.showMessageDialog(
+                parent,
+                "Acción restringida: Su cuenta tiene rol " + getRolActivo() + ".\n" +
+                "Solo el Administrador puede " + accion + ".",
                 "Control de Acceso (RBAC)",
                 JOptionPane.WARNING_MESSAGE
             );
@@ -72,6 +100,20 @@ public final class RbacUtil {
                 if (b != null) {
                     b.setEnabled(false);
                     b.setToolTipText("Acción no disponible para rol LECTOR (Solo lectura)");
+                }
+            }
+        }
+    }
+
+    /**
+     * Deshabilita botones de módulos administrativos para roles EDITOR o LECTOR.
+     */
+    public static void aplicarRestriccionSoloAdmin(JButton... botones) {
+        if (!puedeAdministrar()) {
+            for (JButton b : botones) {
+                if (b != null) {
+                    b.setEnabled(false);
+                    b.setToolTipText("Acción exclusiva para rol Administrador (rol actual: " + getRolActivo() + ")");
                 }
             }
         }

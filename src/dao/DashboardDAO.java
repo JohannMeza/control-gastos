@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.ArrayList;
 import model.DashboardResumen;
 import model.DashboardGraficos;
+import util.AppLogger;
 
 public class DashboardDAO implements IDashboardDAO {
 
@@ -47,7 +48,7 @@ public class DashboardDAO implements IDashboardDAO {
                 }
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            AppLogger.error("Error en DashboardDAO.obtenerResumen", e);
         }
         return r;
     }
@@ -79,7 +80,7 @@ public class DashboardDAO implements IDashboardDAO {
                 }
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            AppLogger.error("Error en DashboardDAO.obtenerGraficos", e);
         }
         return lista;
     }
@@ -100,7 +101,7 @@ public class DashboardDAO implements IDashboardDAO {
                 }
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            AppLogger.error("Error en DashboardDAO.obtenerProximosPagos", e);
         }
         return lista;
     }

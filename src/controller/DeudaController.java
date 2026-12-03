@@ -34,8 +34,8 @@ public final class DeudaController {
         
         setupListeners();
 
-        // Restricción RBAC para rol LECTOR
-        util.RbacUtil.aplicarRestriccionBotones(view.btnRegistrarDeuda, view.btnConfirmarPago);
+        // Restricción RBAC: solo Administrador o propietario de cuenta
+        util.RbacUtil.aplicarRestriccionSoloAdmin(view.btnRegistrarDeuda, view.btnConfirmarPago);
     }
 
     public void listarDeudasCombo() {
@@ -340,7 +340,7 @@ public final class DeudaController {
     }
 
     public void guardarDeuda() {
-        if (!util.RbacUtil.verificarPermisoEscritura(view, "registrar nuevas deudas")) {
+        if (!util.RbacUtil.verificarPermisoAdmin(view, "registrar nuevas deudas")) {
             return;
         }
         try {
@@ -407,7 +407,7 @@ public final class DeudaController {
     }
 
     public void registrarAbono() {
-        if (!util.RbacUtil.verificarPermisoEscritura(view, "registrar abonos a deudas")) {
+        if (!util.RbacUtil.verificarPermisoAdmin(view, "registrar abonos a deudas")) {
             return;
         }
         try {

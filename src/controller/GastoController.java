@@ -81,9 +81,6 @@ public final class GastoController {
             return;
         }
         try {
-            Object selected = view.cbCategoria.getSelectedItem();
-            System.out.println(selected);
-            System.out.println(selected.getClass());
             ComboItem categoria = (ComboItem) view.cbCategoria.getSelectedItem();
             ComboItem tipo = (ComboItem) view.cbTipoGastos.getSelectedItem();
 
@@ -149,7 +146,7 @@ public final class GastoController {
                 JOptionPane.ERROR_MESSAGE
             );
         } catch (Exception e) {
-            e.printStackTrace();
+            util.AppLogger.error("Error al actualizar gasto", e);
 
             JOptionPane.showMessageDialog(
                 view,
@@ -207,7 +204,7 @@ public final class GastoController {
                 totalBudget += p.getMontoAsignado();
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            util.AppLogger.error("Error al calcular estado presupuestario en GastoController", ex);
         }
 
         if (totalBudget > 0 && totalExpenses > totalBudget) {
@@ -322,7 +319,7 @@ public final class GastoController {
             }
 
         } catch (Exception e) {
-            e.printStackTrace();
+            util.AppLogger.error("Error al listar usuarios en GastoController", e);
         }
     }
     
@@ -404,7 +401,7 @@ public final class GastoController {
             );
 
         } catch (Exception e) {
-            e.printStackTrace();
+            util.AppLogger.error("Error al eliminar gasto", e);
 
             JOptionPane.showMessageDialog(
                 view,

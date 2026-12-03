@@ -90,6 +90,16 @@ public final class ExportUtil {
         return !upper.isEmpty() && !upper.contains("ACCION") && !upper.contains("ACTION");
     }
 
+    private static List<Integer> obtenerColumnasExportables(TableModel model) {
+        List<Integer> cols = new ArrayList<>();
+        for (int c = 0; c < model.getColumnCount(); c++) {
+            if (esColumnaExportable(model.getColumnName(c))) {
+                cols.add(c);
+            }
+        }
+        return cols;
+    }
+
     /**
      * Exporta los datos de una JTable a un archivo CSV con codificación UTF-8 con BOM
      * para garantizar compatibilidad con acentos y el símbolo 'S/.'.
@@ -103,40 +113,8 @@ public final class ExportUtil {
         File destino = seleccionarDestino(parent, generarNombreArchivo(prefijoNombre, "csv"), "csv", "Archivos CSV (*.csv)");
         if (destino == null) return false;
 
-        TableModel model = table.getModel();
-        List<Integer> cols = new ArrayList<>();
-        for (int c = 0; c < model.getColumnCount(); c++) {
-            if (esColumnaExportable(model.getColumnName(c))) {
-                cols.add(c);
-            }
-        }
-
-        try (FileOutputStream fos = new FileOutputStream(destino);
-             BufferedOutputStream bos = new BufferedOutputStream(fos);
-             OutputStreamWriter osw = new OutputStreamWriter(bos, StandardCharsets.UTF_8);
-             BufferedWriter writer = new BufferedWriter(osw)) {
-
-            // Escribir BOM UTF-8 (\uFEFF) para que Excel detecte tildes y caracteres especiales
-            writer.write("\uFEFF");
-
-            // Cabeceras
-            for (int i = 0; i < cols.size(); i++) {
-                if (i > 0) writer.write(";");
-                writer.write(escaparCsv(model.getColumnName(cols.get(i))));
-            }
-            writer.newLine();
-
-            // Filas
-            for (int r = 0; r < model.getRowCount(); r++) {
-                for (int i = 0; i < cols.size(); i++) {
-                    if (i > 0) writer.write(";");
-                    Object val = model.getValueAt(r, cols.get(i));
-                    writer.write(escaparCsv(val != null ? val.toString() : ""));
-                }
-                writer.newLine();
-            }
-
-            writer.flush();
+        try {
+            exportarTablaCSVArchivo(table.getModel(), destino);
             JOptionPane.showMessageDialog(
                 parent,
                 "Reporte CSV exportado exitosamente:\n" + destino.getAbsolutePath(),
@@ -152,6 +130,33 @@ public final class ExportUtil {
                 JOptionPane.ERROR_MESSAGE
             );
             return false;
+        }
+    }
+
+    public static void exportarTablaCSVArchivo(TableModel model, File destino) throws java.io.IOException {
+        List<Integer> cols = obtenerColumnasExportables(model);
+        try (FileOutputStream fos = new FileOutputStream(destino);
+             BufferedOutputStream bos = new BufferedOutputStream(fos);
+             OutputStreamWriter osw = new OutputStreamWriter(bos, StandardCharsets.UTF_8);
+             BufferedWriter writer = new BufferedWriter(osw)) {
+
+            writer.write("\uFEFF");
+
+            for (int i = 0; i < cols.size(); i++) {
+                if (i > 0) writer.write(";");
+                writer.write(escaparCsv(model.getColumnName(cols.get(i))));
+            }
+            writer.newLine();
+
+            for (int r = 0; r < model.getRowCount(); r++) {
+                for (int i = 0; i < cols.size(); i++) {
+                    if (i > 0) writer.write(";");
+                    Object val = model.getValueAt(r, cols.get(i));
+                    writer.write(escaparCsv(val != null ? val.toString() : ""));
+                }
+                writer.newLine();
+            }
+            writer.flush();
         }
     }
 
@@ -178,13 +183,28 @@ public final class ExportUtil {
         File destino = seleccionarDestino(parent, generarNombreArchivo(prefijoNombre, "xlsx"), "xlsx", "Libro de Excel (*.xlsx)");
         if (destino == null) return false;
 
-        TableModel model = table.getModel();
-        List<Integer> cols = new ArrayList<>();
-        for (int c = 0; c < model.getColumnCount(); c++) {
-            if (esColumnaExportable(model.getColumnName(c))) {
-                cols.add(c);
-            }
+        try {
+            exportarTablaExcelArchivo(table.getModel(), tituloHoja, destino);
+            JOptionPane.showMessageDialog(
+                parent,
+                "Reporte Excel exportado exitosamente:\n" + destino.getAbsolutePath(),
+                "Exportación Exitosa",
+                JOptionPane.INFORMATION_MESSAGE
+            );
+            return true;
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(
+                parent,
+                "Error al exportar archivo Excel:\n" + ex.getMessage(),
+                "Error de Exportación",
+                JOptionPane.ERROR_MESSAGE
+            );
+            return false;
         }
+    }
+
+    public static void exportarTablaExcelArchivo(TableModel model, String tituloHoja, File destino) throws java.io.IOException {
+        List<Integer> cols = obtenerColumnasExportables(model);
 
         try (XSSFWorkbook workbook = new XSSFWorkbook()) {
             XSSFSheet sheet = workbook.createSheet(tituloHoja != null && !tituloHoja.isEmpty() ? tituloHoja : "Datos");
@@ -302,22 +322,6 @@ public final class ExportUtil {
                 workbook.write(bos);
                 bos.flush();
             }
-
-            JOptionPane.showMessageDialog(
-                parent,
-                "Reporte Excel exportado exitosamente:\n" + destino.getAbsolutePath(),
-                "Exportación Exitosa",
-                JOptionPane.INFORMATION_MESSAGE
-            );
-            return true;
-        } catch (Exception ex) {
-            JOptionPane.showMessageDialog(
-                parent,
-                "Error al exportar archivo Excel:\n" + ex.getMessage(),
-                "Error de Exportación",
-                JOptionPane.ERROR_MESSAGE
-            );
-            return false;
         }
     }
 
