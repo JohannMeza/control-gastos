@@ -3,6 +3,13 @@
 
 # Log file
 *.log
+logs/
+
+# Local secrets & DB config
+.env
+db.properties
+config/db.local.properties
+scratch/
 
 # BlueJ files
 *.ctxt

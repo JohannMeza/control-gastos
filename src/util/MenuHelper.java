@@ -3,6 +3,8 @@ package util;
 import javax.swing.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import model.Session;
+import model.Usuario;
 
 public class MenuHelper {
     public static void setupUserMenu(JFrame currentFrame, JLabel lblAvatar) {
@@ -23,11 +25,17 @@ public class MenuHelper {
         
         itemCerrar.addActionListener(e -> {
             try {
+                Usuario activeUser = Session.getInstance().getUsuarioActivo();
+                int userId = (activeUser != null) ? activeUser.getId() : 0;
+                Session.getInstance().setUsuarioActivo(null);
+                AppLogger.info("Cierre de sesión seguro ejecutado | userId=" + userId);
+
                 Class<?> loginViewClass = Class.forName("view.LoginView");
                 JFrame loginFrame = (JFrame) loginViewClass.getDeclaredConstructor().newInstance();
                 loginFrame.setVisible(true);
                 currentFrame.dispose();
             } catch (Exception ex) {
+                AppLogger.error("Error al cerrar sesión", ex);
                 JOptionPane.showMessageDialog(currentFrame, "Error al cerrar sesi\u00f3n: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
             }
         });

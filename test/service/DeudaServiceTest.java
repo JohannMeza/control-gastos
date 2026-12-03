@@ -3,6 +3,7 @@ package service;
 import dao.IDeudaDAO;
 import model.AbonoDeuda;
 import model.ComboItem;
+import model.CuotaAmortizacion;
 import model.Deuda;
 import model.DeudaResumen;
 import org.junit.Before;
@@ -94,6 +95,42 @@ public class DeudaServiceTest {
         abono.setMontoAbono(250.0);
         String res = deudaService.registrarAbono(abono);
         assertEquals("ABONO_REGISTRADO_OK", res);
+    }
+
+    @Test
+    public void testCronogramaFrancesCuotaFijaYSaldoFinalCero() {
+        List<CuotaAmortizacion> cuotas = deudaService.calcularCronogramaFrances(10000.0, 15.0, 12);
+        assertEquals(12, cuotas.size());
+
+        double sumaCapital = 0.0;
+        for (CuotaAmortizacion c : cuotas) {
+            sumaCapital += c.getAmortizacionCapital();
+            assertTrue(c.getInteres() >= 0.0);
+        }
+        assertEquals(10000.0, sumaCapital, 0.01);
+        assertEquals(0.0, cuotas.get(11).getSaldoRestante(), 0.001);
+        assertEquals(cuotas.get(0).getCuotaTotal(), cuotas.get(5).getCuotaTotal(), 0.01);
+        assertTrue(cuotas.get(11).getInteres() < cuotas.get(0).getInteres());
+    }
+
+    @Test
+    public void testCronogramaAlemanCapitalConstanteYCuotaDecreciente() {
+        List<CuotaAmortizacion> cuotas = deudaService.calcularCronogramaAleman(12000.0, 12.0, 12);
+        assertEquals(12, cuotas.size());
+
+        double sumaCapital = 0.0;
+        for (CuotaAmortizacion c : cuotas) {
+            sumaCapital += c.getAmortizacionCapital();
+        }
+        assertEquals(12000.0, sumaCapital, 0.01);
+        assertEquals(1000.0, cuotas.get(0).getAmortizacionCapital(), 0.01);
+        assertEquals(0.0, cuotas.get(11).getSaldoRestante(), 0.001);
+        assertTrue(cuotas.get(0).getCuotaTotal() > cuotas.get(11).getCuotaTotal());
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void testCronogramaRechazaPlazoInvalido() {
+        deudaService.calcularCronogramaFrances(5000.0, 10.0, 0);
     }
 
     private static class MockDeudaDAO implements IDeudaDAO {

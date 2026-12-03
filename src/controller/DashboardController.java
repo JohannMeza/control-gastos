@@ -14,6 +14,7 @@ import service.IDashboardService;
 import view.DashboardView;
 import view.SystemView;
 import view.DeudasView;
+import util.AppLogger;
 
 public final class DashboardController {
     private DashboardView view;
@@ -61,7 +62,7 @@ public final class DashboardController {
             
             view.cbTimePeriod.setSelectedIndex(0);
         } catch (Exception e) {
-            e.printStackTrace();
+            AppLogger.error("Error al poblar períodos en DashboardController", e);
         }
     }
 
@@ -85,11 +86,12 @@ public final class DashboardController {
                 }
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            AppLogger.error("Error al poblar colaboradores en DashboardController", e);
         }
     }
 
     public void cargarDatos() {
+        long startNanos = System.nanoTime();
         try {
             int idUsuarioOwner = getActiveUserId();
 
@@ -294,9 +296,10 @@ public final class DashboardController {
             }
             view.pnlBudgetVsSpending.revalidate();
             view.pnlBudgetVsSpending.repaint();
+            AppLogger.metric("DashboardController.cargarDatos", System.nanoTime() - startNanos);
 
         } catch (Exception e) {
-            e.printStackTrace();
+            AppLogger.error("Error al cargar datos del Dashboard", e);
         }
     }
 
@@ -475,7 +478,7 @@ public final class DashboardController {
                 javax.swing.JOptionPane.showMessageDialog(view, "Reporte PDF exportado exitosamente en:\n" + fileToSave.getAbsolutePath(), "Éxito", javax.swing.JOptionPane.INFORMATION_MESSAGE);
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            AppLogger.error("Error al generar reporte PDF desde Dashboard", ex);
             javax.swing.JOptionPane.showMessageDialog(view, "Error al generar el reporte PDF: " + ex.getMessage(), "Error", javax.swing.JOptionPane.ERROR_MESSAGE);
         }
     }

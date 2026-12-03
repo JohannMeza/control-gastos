@@ -7,6 +7,7 @@ import service.UsuarioService;
 import view.LoginView;
 import view.RegisterView;
 import view.DashboardView;
+import util.AppLogger;
 import javax.swing.JOptionPane;
 
 public class LoginController {
@@ -35,23 +36,26 @@ public class LoginController {
             return;
         }
 
+        long startNanos = System.nanoTime();
         try {
             Usuario usuario = service.validarLogin(email, password);
             if (usuario != null) {
-                // Establecer el usuario activo en la sesión
                 Session.getInstance().setUsuarioActivo(usuario);
+                AppLogger.info("Inicio de sesión exitoso | userId=" + usuario.getId() + " | rol=" + usuario.getRol());
+                AppLogger.metric("LoginController.procesarLogin", System.nanoTime() - startNanos);
                 
-                // Mostrar Dashboard y cerrar Login
                 DashboardView dashboard = new DashboardView();
                 dashboard.setVisible(true);
                 loginView.dispose();
             } else {
+                AppLogger.warn("Intento de inicio de sesión rechazado (credenciales inválidas).");
                 JOptionPane.showMessageDialog(loginView, 
                     "No se pudo iniciar sesión. Verifique sus credenciales.", 
                     "Error de Acceso", 
                     JOptionPane.ERROR_MESSAGE);
             }
         } catch (Exception e) {
+            AppLogger.error("Error durante autenticación de usuario", e);
             String msg = e.getMessage();
             // Limpiar los prefijos de excepciones típicas de SQL Server si se desea, o mostrar completo
             if (msg.contains("State:")) {

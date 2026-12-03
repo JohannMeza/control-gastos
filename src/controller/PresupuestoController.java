@@ -24,6 +24,7 @@ import model.PresupuestoActividad;
 public class PresupuestoController {
     private PresupuestoView view;
     private IPresupuestoService service;
+    private final IDashboardService dashboardService;
     
     // Filter variables
     private int idFiltradoUsuario = 0;
@@ -32,12 +33,17 @@ public class PresupuestoController {
     private int idEstadoFiltro = 0;
 
     public PresupuestoController(PresupuestoView view) {
-        this(view, new PresupuestoService());
+        this(view, new PresupuestoService(), new DashboardService());
     }
 
     public PresupuestoController(PresupuestoView view, IPresupuestoService service) {
+        this(view, service, new DashboardService());
+    }
+
+    public PresupuestoController(PresupuestoView view, IPresupuestoService service, IDashboardService dashboardService) {
         this.view = view;
         this.service = service;
+        this.dashboardService = dashboardService;
         
         Usuario activeUser = Session.getInstance().getUsuarioActivo();
         this.idFiltradoUsuario = (activeUser != null) ? activeUser.getId() : 1;
@@ -61,8 +67,8 @@ public class PresupuestoController {
             exportarInforme();
         });
 
-        // Restricción RBAC para rol LECTOR
-        util.RbacUtil.aplicarRestriccionBotones(view.btnAgregarEditarPresupuesto, view.btnEliminar);
+        // Restricción RBAC: solo Administrador o propietario de cuenta
+        util.RbacUtil.aplicarRestriccionSoloAdmin(view.btnAgregarEditarPresupuesto, view.btnEliminar);
     }
     
     public void listarPresupuesto() {
@@ -104,8 +110,7 @@ public class PresupuestoController {
             // Fetch total income for the period dynamically
             double totalIngresos = 0.0;
             try {
-                IDashboardService dashService = new DashboardService();
-                DashboardResumen dashRes = dashService.obtenerResumen(
+                DashboardResumen dashRes = dashboardService.obtenerResumen(
                     idUsuarioOwner, idFiltradoUsuario, fechaInicio, fechaFin, 0, 0, 0, 9999999
                 );
                 if (dashRes != null) {
@@ -155,7 +160,7 @@ public class PresupuestoController {
             view.jLabel1.setText(selectionPeriod.toUpperCase());
 
         } catch (Exception e) {
-            e.printStackTrace();
+            util.AppLogger.error("Error al listar presupuestos", e);
             JOptionPane.showMessageDialog(
                 view,
                 "Ocurrió un error al obtener el presupuesto",
@@ -230,7 +235,7 @@ public class PresupuestoController {
             view.jPanelStatus.repaint();
 
         } catch (Exception e) {
-            e.printStackTrace();
+            util.AppLogger.error("Error al listar presupuestos", e);
         }
     }
     
@@ -418,7 +423,7 @@ public class PresupuestoController {
     }
     
     public void guardarPresupuesto() {
-        if (!util.RbacUtil.verificarPermisoEscritura(view, "guardar o modificar presupuestos")) {
+        if (!util.RbacUtil.verificarPermisoAdmin(view, "guardar o modificar presupuestos")) {
             return;
         }
         try {
@@ -443,7 +448,7 @@ public class PresupuestoController {
                 JOptionPane.INFORMATION_MESSAGE
             );
         } catch (Exception e) {
-            e.printStackTrace();
+            util.AppLogger.error("Error al listar presupuestos", e);
             JOptionPane.showMessageDialog(
                 view,
                 "Ocurrió un error al guardar el presupuesto",
@@ -454,7 +459,7 @@ public class PresupuestoController {
     }
     
     public void actualizarPresupuesto() {
-        if (!util.RbacUtil.verificarPermisoEscritura(view, "guardar o modificar presupuestos")) {
+        if (!util.RbacUtil.verificarPermisoAdmin(view, "guardar o modificar presupuestos")) {
             return;
         }
         try {
@@ -480,7 +485,7 @@ public class PresupuestoController {
                 JOptionPane.INFORMATION_MESSAGE
             );
         } catch (Exception e) {
-            e.printStackTrace();
+            util.AppLogger.error("Error al listar presupuestos", e);
             JOptionPane.showMessageDialog(
                 view,
                 "Ocurrió un error al actualizar el presupuesto",
@@ -498,7 +503,7 @@ public class PresupuestoController {
                 view.cbCategoria.addItem(item);
             });
         } catch (Exception e) {
-            e.printStackTrace();
+            util.AppLogger.error("Error al listar presupuestos", e);
             JOptionPane.showMessageDialog(
                 view,
                 "Ocurrió un error al obtener las categorias",
@@ -536,7 +541,7 @@ public class PresupuestoController {
                 view.cbPeriodo.setSelectedIndex(indexToSelect);
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            util.AppLogger.error("Error al listar presupuestos", e);
             JOptionPane.showMessageDialog(
                 view,
                 "Ocurrió un error al obtener los períodos: " + e.getMessage(),
@@ -547,7 +552,7 @@ public class PresupuestoController {
     }
     
     public void eliminarPresupuestoSeleccionado() {
-        if (!util.RbacUtil.verificarPermisoEscritura(view, "eliminar presupuestos")) {
+        if (!util.RbacUtil.verificarPermisoAdmin(view, "eliminar presupuestos")) {
             return;
         }
         try {
@@ -565,7 +570,7 @@ public class PresupuestoController {
                 JOptionPane.INFORMATION_MESSAGE
             );
         } catch (Exception e) {
-            e.printStackTrace();
+            util.AppLogger.error("Error al listar presupuestos", e);
             JOptionPane.showMessageDialog(
                 view,
                 "Ocurrió un error al eliminar el presupuesto",

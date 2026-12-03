@@ -51,11 +51,21 @@ public class Usuario {
         return "ADMIN".equalsIgnoreCase(rol) || "ADMINISTRADOR".equalsIgnoreCase(rol);
     }
 
+    public boolean esEditor() {
+        return "EDITOR".equalsIgnoreCase(rol) || "ESCRITURA".equalsIgnoreCase(rol);
+    }
+
     public boolean esLector() {
-        return "LECTOR".equalsIgnoreCase(rol) || "LECTURA".equalsIgnoreCase(rol);
+        return "LECTOR".equalsIgnoreCase(rol)
+            || "LECTURA".equalsIgnoreCase(rol)
+            || "VISUALIZADOR".equalsIgnoreCase(rol);
     }
 
     public boolean puedeEditar() {
         return !esLector();
+    }
+
+    public boolean puedeAdministrar() {
+        return !esLector() && !esEditor();
     }
 }

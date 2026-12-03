@@ -34,8 +34,8 @@ public final class AhorroController {
         listarAhorros();
         cargarResumenYMetas();
 
-        // Restricción RBAC para rol LECTOR
-        util.RbacUtil.aplicarRestriccionBotones(view.btnRegistrarAhorro);
+        // Restricción RBAC: solo Administrador o propietario de cuenta
+        util.RbacUtil.aplicarRestriccionSoloAdmin(view.btnRegistrarAhorro);
     }
 
     public void listarMetas() {
@@ -329,7 +329,7 @@ public final class AhorroController {
     }
 
     public void guardar() {
-        if (!util.RbacUtil.verificarPermisoEscritura(view, "registrar o modificar ahorros")) {
+        if (!util.RbacUtil.verificarPermisoAdmin(view, "registrar o modificar ahorros")) {
             return;
         }
         try {

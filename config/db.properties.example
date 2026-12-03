@@ -1,0 +1,13 @@
+# Plantilla de configuración externa para SQL Server Local o Microsoft Azure SQL Database.
+# Copiar como config/db.local.properties (en desarrollo) o db.properties junto al .jar en producción.
+# Nunca subir credenciales reales a Git.
+
+# Ejemplo Azure SQL Database:
+# db.url=jdbc:sqlserver://TU-SERVIDOR.database.windows.net:1433;databaseName=ControlGastos;encrypt=true;trustServerCertificate=false;hostNameInCertificate=*.database.windows.net;loginTimeout=15;
+# db.user=tu_usuario_azure
+# db.password=TU_CLAVE_SEGURA
+
+# Ejemplo SQL Server Local:
+db.url=jdbc:sqlserver://localhost:1433;databaseName=ControlGastos;encrypt=false;loginTimeout=15;
+db.user=admin
+db.password=1234

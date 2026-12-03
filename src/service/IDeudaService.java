@@ -3,6 +3,7 @@ package service;
 import java.util.List;
 import model.AbonoDeuda;
 import model.ComboItem;
+import model.CuotaAmortizacion;
 import model.Deuda;
 import model.DeudaResumen;
 
@@ -20,4 +21,6 @@ public interface IDeudaService {
     double calcularSaldoPendiente(double montoTotal, double montoPagado);
     double calcularPorcentajeAmortizacion(double montoTotal, double montoPagado);
     void validarAbono(AbonoDeuda abono, double saldoPendiente);
+    List<CuotaAmortizacion> calcularCronogramaFrances(double montoPrincipal, double teaPorcentaje, int plazoMeses);
+    List<CuotaAmortizacion> calcularCronogramaAleman(double montoPrincipal, double teaPorcentaje, int plazoMeses);
 }
