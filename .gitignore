@@ -9,6 +9,7 @@ logs/
 .env
 db.properties
 config/db.local.properties
+config/db.azure.properties
 scratch/
 
 # BlueJ files
