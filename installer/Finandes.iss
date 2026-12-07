@@ -30,7 +30,11 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 [Files]
 Source: "..\dist\{#MyAppJar}"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\dist\lib\*"; DestDir: "{app}\lib"; Flags: ignoreversion recursesubdirs createallsubdirs
+#if FileExists("..\config\db.azure.properties")
+Source: "..\config\db.azure.properties"; DestDir: "{app}"; DestName: "db.properties"; Flags: onlyifdoesntexist
+#else
 Source: "..\config\db.properties.example"; DestDir: "{app}"; DestName: "db.properties"; Flags: onlyifdoesntexist
+#endif
 
 [Icons]
 Name: "{group}\{#MyAppName}"; Filename: "javaw.exe"; Parameters: "-jar ""{app}\{#MyAppJar}"""; WorkingDir: "{app}"

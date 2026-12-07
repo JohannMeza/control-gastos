@@ -50,13 +50,21 @@ jobs:
         if: github.event_name == 'push' && github.ref == 'refs/heads/production'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          AZURE_DB_URL: ${{ secrets.AZURE_DB_URL }}
+          AZURE_DB_USER: ${{ secrets.AZURE_DB_USER }}
+          AZURE_DB_PASSWORD: ${{ secrets.AZURE_DB_PASSWORD }}
         run: |
           APP_VERSION=$(grep -E '^app\.version=' src/config/app.properties | cut -d'=' -f2 | tr -d '\r')
           TAG="v${APP_VERSION}"
           mkdir -p release-assets
           cp dist/ControlGastos.jar release-assets/ControlGastos.jar
           cp version.json release-assets/version.json
-          (cd dist && zip -r "../release-assets/Finandes-${TAG}.zip" ControlGastos.jar lib README.TXT)
+          if [ -n "${AZURE_DB_URL}" ] && [ -n "${AZURE_DB_USER}" ] && [ -n "${AZURE_DB_PASSWORD}" ]; then
+            printf "db.url=%s\ndb.user=%s\ndb.password=%s\n" "${AZURE_DB_URL}" "${AZURE_DB_USER}" "${AZURE_DB_PASSWORD}" > dist/db.properties
+            (cd dist && zip -r "../release-assets/Finandes-${TAG}.zip" ControlGastos.jar lib README.TXT db.properties)
+          else
+            (cd dist && zip -r "../release-assets/Finandes-${TAG}.zip" ControlGastos.jar lib README.TXT)
+          fi
           if gh release view "${TAG}" >/dev/null 2>&1; then
             gh release upload "${TAG}" release-assets/ControlGastos.jar release-assets/version.json "release-assets/Finandes-${TAG}.zip" --clobber
           else
